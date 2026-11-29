@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Накладные Kaspi — печать 7×12, 4 на А4, 9 на А4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Libraries via CDN (no build step required, works directly on GitHub Pages) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9V2h12v7" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" rx="1" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Накладные в 1 клик</h1>
+            <p class="brand-subtitle">7×12 термопринтер • 4 на А4 • 9 на А4</p>
+          </div>
+        </div>
+        <div class="privacy-pill" title="Файлы обрабатываются только на вашем устройстве и никуда не отправляются">
+          <span class="status-dot"></span>
+          <span>Работает локально • Без регистрации</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left column: Controls -->
+      <section class="controls-column" aria-label="Настройки и загрузка">
+        <!-- Step 1: Upload -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">1</span>
+            <h2>Загрузите накладные</h2>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Перетащите ZIP или PDF файлы или нажмите для выбора">
+            <input type="file" id="fileInput" accept=".zip,.pdf,application/zip,application/pdf" multiple hidden />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <div class="dropzone-text">
+              <strong>Перетащите .zip архив или .pdf сюда</strong>
+              <span>Можно загрузить один или сразу несколько файлов</span>
+            </div>
+            <button type="button" id="browseBtn" class="btn btn-secondary btn-sm">Выбрать файлы</button>
+          </div>
+
+          <div id="samplePrompt" class="sample-prompt">
+            <span>Нет архива под рукой?</span>
+            <button type="button" id="loadSampleBtn" class="link-btn">Загрузить тестовый ZIP (10 накладных)</button>
+          </div>
+
+          <!-- Loaded files summary -->
+          <div id="filesPanel" class="files-panel hidden">
+            <div class="files-summary-row">
+              <div class="files-summary-info">
+                <span class="files-badge" id="filesCountBadge">0 файлов</span>
+                <span class="files-pages-text" id="pagesCountText">0 страниц</span>
+              </div>
+              <div class="files-summary-actions">
+                <button type="button" id="addMoreBtn" class="btn-ghost-sm" title="Добавить ещё файлы">+ Добавить</button>
+                <button type="button" id="toggleListBtn" class="btn-ghost-sm" aria-expanded="false">Список</button>
+                <button type="button" id="clearFilesBtn" class="btn-ghost-sm btn-danger-text">Очистить</button>
+              </div>
+            </div>
+            <div id="filesWarning" class="files-warning hidden"></div>
+            <ul id="filesList" class="files-list hidden"></ul>
+          </div>
+        </div>
+
+        <!-- Step 2: Format selection -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">2</span>
+            <h2>Формат печати</h2>
+          </div>
+
+          <div class="format-grid" role="radiogroup" aria-label="Формат печати">
+            <button type="button" class="format-card active" data-format="thermal" role="radio" aria-checked="true">
+              <div class="format-preview-icon">
+                <svg viewBox="0 0 44 56" fill="none">
+                  <rect x="6" y="4" width="32" height="48" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="11" y="10" width="22" height="5" rx="1" fill="currentColor" fill-opacity="0.35" />
+                  <rect x="11" y="19" width="14" height="3" rx="1" fill="currentColor" fill-opacity="0.25" />
+                  <rect x="11" y="25" width="22" height="3" rx="1" fill="currentColor" fill-opacity="0.2" />
+                  <path d="M12 37v8M15 37v8M17 37v8M21 37v8M24 37v8M26 37v8M29 37v8M32 37v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </div>
+              <span class="format-title">7×12 см</span>
+              <span class="format-desc">Термопринтер</span>
+            </button>
+
+            <button type="button" class="format-card" data-format="a4_4" role="radio" aria-checked="false">
+              <div class="format-preview-icon">
+                <svg viewBox="0 0 44 56" fill="none">
+                  <rect x="4" y="3" width="36" height="50" rx="3" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="8" y="7" width="12.5" height="19.5" rx="1.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.2" />
+                  <rect x="23.5" y="7" width="12.5" height="19.5" rx="1.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.2" />
+                  <rect x="8" y="29.5" width="12.5" height="19.5" rx="1.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.2" />
+                  <rect x="23.5" y="29.5" width="12.5" height="19.5" rx="1.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.2" />
+                </svg>
+              </div>
+              <span class="format-title">4 на А4</span>
+              <span class="format-desc">Сетка 2×2</span>
+            </button>
+
+            <button type="button" class="format-card" data-format="a4_9" role="radio" aria-checked="false">
+              <div class="format-preview-icon">
+                <svg viewBox="0 0 44 56" fill="none">
+                  <rect x="4" y="3" width="36" height="50" rx="3" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="7.5" y="7" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="18" y="7" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="28.5" y="7" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="7.5" y="22" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="18" y="22" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="28.5" y="22" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="7.5" y="37" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="18" y="37" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                  <rect x="28.5" y="37" width="8" height="12" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" />
+                </svg>
+              </div>
+              <span class="format-title">9 на А4</span>
+              <span class="format-desc">Сетка 3×3</span>
+            </button>
+          </div>
+
+          <!-- Thermal label size sub-option -->
+          <div id="thermalSizeRow" class="setting-subrow">
+            <label for="thermalPreset" class="setting-label">Размер этикетки</label>
+            <select id="thermalPreset" class="select-input">
+              <option value="70x120" selected>7 × 12 см (70×120 мм)</option>
+              <option value="75x120">7.5 × 12 см (75×120 мм)</option>
+              <option value="100x150">10 × 15 см (100×150 мм)</option>
+              <option value="58x40">5.8 × 4 см (58×40 мм)</option>
+              <option value="custom">Свой размер…</option>
+            </select>
+          </div>
+
+          <div id="customSizeRow" class="custom-size-row hidden">
+            <div class="input-with-unit">
+              <label for="customWidthMm">Ширина</label>
+              <div class="unit-box">
+                <input type="number" id="customWidthMm" min="20" max="300" value="70" />
+                <span>мм</span>
+              </div>
+            </div>
+            <span class="times-sign">×</span>
+            <div class="input-with-unit">
+              <label for="customHeightMm">Высота</label>
+              <div class="unit-box">
+                <input type="number" id="customHeightMm" min="20" max="400" value="120" />
+                <span>мм</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Fine tuning -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">3</span>
+            <h2>Удобная подгонка</h2>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Обрезка пустых полей</span>
+                <span class="setting-hint">Убирает лишний белый фон листа вокруг накладной</span>
+              </div>
+              <select id="cropMode" class="select-input select-sm">
+                <option value="auto" selected>Умная (для каждой)</option>
+                <option value="first">Быстрая (по 1-й)</option>
+                <option value="none">Без обрезки</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Отступ</span>
+                <span class="setting-hint">Поля от краёв и между карточками</span>
+              </div>
+              <div class="segmented" id="marginSegmented" role="group" aria-label="Отступ">
+                <button type="button" class="seg-btn" data-margin="0">0 мм</button>
+                <button type="button" class="seg-btn active" data-margin="2">2 мм</button>
+                <button type="button" class="seg-btn" data-margin="5">5 мм</button>
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <div class="setting-info">
+                <span class="setting-label">Автоповорот</span>
+                <span class="setting-hint">Повернуть на 90°, если так накладная будет крупнее</span>
+              </div>
+              <input type="checkbox" id="autoRotateToggle" class="toggle-input" checked />
+              <span class="toggle-track"></span>
+            </label>
+
+            <label class="toggle-row" id="cutLinesRow">
+              <div class="setting-info">
+                <span class="setting-label">Линии реза</span>
+                <span class="setting-hint">Тонкий пунктир между накладными на листе А4</span>
+              </div>
+              <input type="checkbox" id="cutLinesToggle" class="toggle-input" checked />
+              <span class="toggle-track"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="setting-info">
+                <span class="setting-label">Пропускать пустые страницы</span>
+                <span class="setting-hint">Игнорировать случайные пустые листы в PDF</span>
+              </div>
+              <input type="checkbox" id="skipEmptyToggle" class="toggle-input" checked />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right column: Live Preview & Actions -->
+      <section class="preview-column" aria-label="Предпросмотр и скачивание">
+        <div class="card preview-card">
+          <div class="preview-toolbar">
+            <div class="preview-meta">
+              <span class="meta-pill" id="outputSummaryPill">Ожидание файлов</span>
+              <span class="meta-dim" id="outputDimLabel">70 × 120 мм</span>
+            </div>
+            <div class="pager" id="pagerControls">
+              <button type="button" id="prevPageBtn" class="icon-btn" aria-label="Предыдущая страница" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span class="pager-text" id="pagerText">— / —</span>
+              <button type="button" id="nextPageBtn" class="icon-btn" aria-label="Следующая страница" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="preview-stage" id="previewStage">
+            <!-- Empty state -->
+            <div id="previewEmpty" class="preview-empty">
+              <div class="empty-illustration" aria-hidden="true">
+                <div class="mock-sheet mock-back"></div>
+                <div class="mock-sheet mock-front">
+                  <div class="mock-bar w-60"></div>
+                  <div class="mock-bar w-40"></div>
+                  <div class="mock-grid">
+                    <div></div><div></div><div></div><div></div>
+                  </div>
+                  <div class="mock-barcode"></div>
+                </div>
+              </div>
+              <h3>Предпросмотр готового макета</h3>
+              <p>Загрузите ZIP-архив или PDF с накладными слева — сразу увидите, как они лягут на этикетку 7×12 см или на лист А4.</p>
+            </div>
+
+            <!-- Canvas container -->
+            <div id="canvasWrap" class="canvas-wrap hidden">
+              <canvas id="previewCanvas"></canvas>
+            </div>
+
+            <!-- Progress / Loading overlay -->
+            <div id="progressOverlay" class="progress-overlay hidden" role="status" aria-live="polite">
+              <div class="progress-box">
+                <div class="spinner"></div>
+                <p id="progressTitle">Обрабатываем файлы…</p>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" id="progressBarFill"></div>
+                </div>
+                <span class="progress-sub" id="progressSub">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="previewNotice" class="preview-notice hidden"></div>
+
+          <div class="action-bar">
+            <button type="button" id="downloadBtn" class="btn btn-primary btn-lg" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Скачать PDF</span>
+            </button>
+            <button type="button" id="printBtn" class="btn btn-secondary btn-lg" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9V2h12v7" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" rx="1" />
+              </svg>
+              <span>Печать</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+
