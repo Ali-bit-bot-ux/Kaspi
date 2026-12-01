@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ali-bit-bot-ux.github.io/Kaspi/sitemap.xml
